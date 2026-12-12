@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tools Archive</title>
+<style>
+  :root {
+    /* Новый фон */
+    --bg-image: url('https://img.magnific.com/free-photo/christmas-decorations-wallpaper_23-2151890843.jpg'); 
+    --panel: rgba(20, 24, 30, 0.65);
+    --panel-hover: rgba(35, 42, 53, 0.8);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #e6e9ef;
+    --muted: #8a93a6;
+    --accent: #5c7cfa;
+    --tag-bg: rgba(255, 255, 255, 0.05);
+    --tag-hover: rgba(255, 255, 255, 0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  
+  body {
+    background: var(--bg-image) center/cover no-repeat fixed;
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(10px); z-index: -1;
+  }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+  /* Шапка */
+  .header-wrap {
+    background: rgba(15, 18, 23, 0.7);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(15px);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 70px;
+  }
+  .logo-area { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; }
+  .logo-icon {
+    width: 36px; height: 36px; background: #1e2918; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid #4ade80; color: #4ade80; font-size: 10px; font-weight: bold;
+  }
+  .nav-links { display: flex; gap: 8px; }
+  .nav-links a {
+    color: var(--text); text-decoration: none; font-size: 13px; font-weight: 500;
+    padding: 8px 14px; border-radius: 8px; background: var(--tag-bg);
+    display: flex; align-items: center; gap: 6px; transition: background 0.2s;
+  }
+  .nav-links a:hover { background: var(--tag-hover); }
+  .btn-discord {
+    background: var(--tag-bg); border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); padding: 8px 16px; font-size: 13px; font-weight: 500; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  /* Поиск и сортировка */
+  .toolbar { display: flex; gap: 20px; margin-top: 30px; align-items: center; }
+  .search-box { flex: 1; position: relative; }
+  .search-box input {
+    width: 100%; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 20px 12px 40px; color: var(--text);
+    font-size: 14px; outline: none; backdrop-filter: blur(10px);
+  }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-box::before {
+    content: '🔍'; position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    opacity: 0.5; font-size: 14px;
+  }
+  .sort-box { display: flex; align-items: center; gap: 10px; }
+  .sort-box span { font-size: 13px; color: var(--muted); }
+  .sort-box select {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 14px; color: var(--text); font-size: 13px; outline: none; cursor: pointer;
+  }
+
+  /* Фильтры (Теги) */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .filter-btn {
+    background: var(--tag-bg); border: 1px solid var(--border); border-radius: 16px;
+    padding: 5px 12px; color: var(--text); font-size: 12px; cursor: pointer; transition: 0.2s;
+  }
+  .filter-btn:hover { background: var(--tag-hover); }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); }
+
+  /* Результаты */
+  .results-header { display: flex; justify-content: space-between; align-items: center; margin-top: 25px; margin-bottom: 15px; }
+  .results-header span { font-size: 13px; color: var(--muted); }
+  .btn-reset { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; }
+  .btn-reset:hover { background: var(--tag-bg); }
+
+  /* Сетка карточек */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+  
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden; display: flex; flex-direction: column; transition: 0.2s;
+    backdrop-filter: blur(10px);
+  }
+  .card:hover { border-color: rgba(255,255,255,0.25); transform: translateY(-2px); background: var(--panel-hover); }
+  
+  .card-img-wrap {
+    position: relative; height: 140px; border-bottom: 1px solid var(--border); background: #000;
+  }
+  .card-img-wrap img {
+    width: 100%; height: 100%; object-fit: cover; object-position: top; display: block;
+  }
+  .card-star {
+    position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.6);
+    border: none; color: #fff; width: 28px; height: 28px; border-radius: 50%;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 12px;
+    z-index: 2;
+  }
+  .card-star:hover { background: rgba(255,255,255,0.2); }
+
+  .card-body { padding: 12px 16px; display: flex; flex-direction: column; flex-grow: 1; }
+  .card-title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .card-title { font-size: 15px; font-weight: 600; }
+  .card-version { background: var(--tag-bg); border: 1px solid var(--border); padding: 2px 6px; border-radius: 4px; font-size: 10px; }
+  .card-desc { font-size: 12px; color: var(--muted); line-height: 1.4; margin-bottom: 12px; flex-grow: 1; }
+  
+  .card-tags { display: flex; gap: 6px; margin-top: auto; margin-bottom: 12px; }
+  .card-tag { background: var(--tag-bg); border: 1px solid var(--border); padding: 3px 8px; border-radius: 10px; font-size: 10px; color: var(--text); }
+  
+  /* Кнопка скачивания */
+  .download-btn {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; padding: 8px 0; background: var(--accent);
+    color: white; text-decoration: none; border-radius: 8px;
+    font-size: 13px; font-weight: 600; transition: background 0.2s;
+  }
+  .download-btn:hover { background: #4a6cf7; }
+
+</style>
+</head>
+<body>
+
+<div class="header-wrap">
+  <div class="container header">
+    <div class="logo-area">
+      <div class="logo-icon">EGG</div>
+      <span>EggSquad</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#">🛒 Маркет</a>
+      <a href="#">🛠 Инструменты</a>
+      <a href="#">ℹ О нас</a>
+      <a href="#">👤 Аккаунт</a>
+      <a href="#">🥚 Egg AI</a>
+    </nav>
+    <button class="btn-discord">🎮 Discord</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="toolbar">
+    <div class="search-box">
+      <input type="text" placeholder="Поиск по названию, описанию или тегам">
+    </div>
+    <div class="sort-box">
+      <span>Сортировка</span>
+      <select>
+        <option>Сначала новые</option>
+        <option>Сначала старые</option>
+        <option>По алфавиту</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active">Все</button>
+    <button class="filter-btn">Exploits</button>
+    <button class="filter-btn">Pack</button>
+    <button class="filter-btn">binder</button>
+    <button class="filter-btn">cryplor</button>
+    <button class="filter-btn">mobile rat</button>
+    <button class="filter-btn">other</button>
+    <button class="filter-btn">port</button>
+    <button class="filter-btn">rat</button>
+    <button class="filter-btn">stealer</button>
+    <button class="filter-btn">winlocker</button>
+  </div>
+
+  <div class="results-header">
+    <span>31 инструментов</span>
+    <button class="btn-reset">Сбросить фильтры</button>
+  </div>
+
+  <div class="grid">
+    
+    <!-- GomoRat 2.0 -->
+    <div class="card">
+      <div class="card-img-wrap">
+        <img src="https://i.ibb.co/bMnQ83xh/Z.png" alt="GomoRat 2.0 Preview">
+        <button class="card-star">★</button>
+      </div>
+      <div class="card-body">
+        <div class="card-title-row">
+          <div class="card-title">GomoRat 2.0</div>
+          <div class="card-version">2.0</div>
+        </div>
+        <p class="card-desc">Обновлённая версия популярного трояна удалённого доступа (RAT) GomoR@t 2.0 с вырезаной авторизацией от Pikan, обновлёнными стабами.</p>
+        <div class="card-tags">
+          <span class="card-tag">rat</span>
+        </div>
+        <a href="#" class="download-btn" target="_blank">Скачать</a>
+      </div>
+    </div>
+
+    <!-- Remus -->
+    <div class="card">
+      <div class="card-img-wrap">
+        <img src="https://i.ibb.co/bMnQ83xh/Z.png" alt="Remus Preview" style="opacity: 0.5;">
+        <button class="card-star">★</button>
+      </div>
+      <div class="card-body">
+        <div class="card-title-row">
+          <div class="card-title">Remus</div>
+          <div class="card-version">1.0</div>
+        </div>
+        <p class="card-desc">Стилер в вебе который на хакерских форумах продается за $250 на месяц. Но мы сливаем вам его полностью бесплатно.</p>
+        <div class="card-tags">
+          <span class="card-tag">stealer</span>
+          <span class="card-tag">rat</span>
+        </div>
+        <a href="#" class="download-btn" target="_blank">Скачать</a>
+      </div>
+    </div>
+
+    <!-- Eclipse -->
+    <div class="card">
+      <div class="card-img-wrap">
+        <img src="https://i.ibb.co/bMnQ83xh/Z.png" alt="Eclipse Preview" style="opacity: 0.5;">
+        <button class="card-star">★</button>
+      </div>
+      <div class="card-body">
+        <div class="card-title-row">
+          <div class="card-title">Eclipse</div>
+          <div class="card-version">1.0</div>
+        </div>
+        <p class="card-desc">Нормальная такая веб-панелька крыжнута t.me/europoldogs есть стилер и плагины. стаб на C++</p>
+        <div class="card-tags">
+          <span class="card-tag">stealer</span>
+          <span class="card-tag">rat</span>
+        </div>
+        <a href="#" class="download-btn" target="_blank">Скачать</a>
+      </div>
+    </div>
+
+    <!-- CotoRAT 1.7 -->
+    <div class="card">
+      <div class="card-img-wrap">
+        <img src="https://i.ibb.co/bMnQ83xh/Z.png" alt="CotoRAT Preview" style="opacity: 0.5;">
+        <button class="card-star">★</button>
+      </div>
+      <div class="card-body">
+        <div class="card-title-row">
+          <div class="card-title">CotoRAT</div>
+          <div class="card-version">1.7</div>
+        </div>
+        <p class="card-desc">Классический RAT с открытым исходным кодом. Поддержка плагинов, камеры, микрофона и удаленного рабочего стола.</p>
+        <div class="card-tags">
+          <span class="card-tag">rat</span>
+        </div>
+        <a href="#" class="download-btn" target="_blank">Скачать</a>
+      </div>
+    </div>
+
+    <!-- SheetRat 2.6.4 -->
+    <div class="card">
+      <div class="card-img-wrap">
+        <img src="https://i.ibb.co/Q7x0XcZy/image.png" alt="SheetRat Preview">
+        <button class="card-star">★</button>
+      </div>
+      <div class="card-body">
+        <div class="card-title-row">
+          <div class="card-title">SheetRat</div>
+          <div class="card-version">2.6.4</div>
+        </div>
+        <p class="card-desc">Мощный инструмент для удаленного управления. Отличается продвинутой системой логирования и работы с файловой системой.</p>
+        <div class="card-tags">
+          <span class="card-tag">rat</span>
+        </div>
+        <!-- Новая ссылка на скачивание SheetRat -->
+        <a href="https://files.catbox.moe/9lk5t4.rar" class="download-btn" target="_blank">Скачать</a>
+      </div>
+    </div>
+
+    <!-- DoxBin -->
+    <div class="card">
+      <div class="card-img-wrap">
+        <img src="https://i.ibb.co/bMnQ83xh/Z.png" alt="DoxBin Preview" style="opacity: 0.5;">
+        <button class="card-star">★</button>
+      </div>
+      <div class="card-body">
+        <div class="card-title-row">
+          <div class="card-title">DoxBin</div>
+          <div class="card-version">1.0</div>
+        </div>
+        <p class="card-desc">Инструмент для сбора и публикации информации о пользователях. Включает в себя базу данных утечек.</p>
+        <div class="card-tags">
+          <span class="card-tag">other</span>
+        </div>
+        <a href="#" class="download-btn" target="_blank">Скачать</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
